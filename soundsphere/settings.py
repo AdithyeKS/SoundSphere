@@ -14,18 +14,33 @@ pymysql.install_as_MySQLdb()
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env', override=True)
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-sound-sphere-modern-audio-e-commerce-platform-key')
+SECRET_KEY = (
+    os.environ.get('DJANGO_SECRET_KEY')
+    or os.environ.get('SECRET_KEY')
+    or 'django-insecure-sound-sphere-modern-audio-e-commerce-platform-key'
+)
 
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+DEBUG = (os.environ.get('DJANGO_DEBUG') or os.environ.get('DEBUG', 'True')).lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '*').split(',') if host.strip()]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in (os.environ.get('DJANGO_ALLOWED_HOSTS') or os.environ.get('ALLOWED_HOSTS', '*')).split(',')
+    if host.strip()
+]
 
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip() for origin in os.environ.get(
-        'CSRF_TRUSTED_ORIGINS',
-        'https://*.onrender.com,http://localhost:8000,http://127.0.0.1:8000'
-    ).split(',') if origin.strip()
+    origin.strip()
+    for origin in (
+        os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS')
+        or os.environ.get(
+            'CSRF_TRUSTED_ORIGINS',
+            'https://*.onrender.com,http://localhost:8000,http://127.0.0.1:8000',
+        )
+    ).split(',')
+    if origin.strip()
 ]
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
